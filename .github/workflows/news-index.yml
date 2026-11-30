@@ -1,0 +1,43 @@
+name: Build news index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/news/**'
+      - 'scripts/build-news-index.mjs'
+      - '.github/workflows/news-index.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: node scripts/build-news-index.mjs
+
+      # Pushes made with GITHUB_TOKEN don't trigger workflows, so no loop.
+      - name: Commit index if changed
+        run: |
+          git add content/news-index.json
+          if git diff --cached --quiet; then
+            echo "Index unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update news index"
+          git pull --rebase
+          git push

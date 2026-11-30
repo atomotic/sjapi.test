@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+# Local workflow: open /admin/ in a Chromium browser, click
+# "Work with Local Repository" and pick this repo's root folder.
+# Remote workflow: sign in with GitHub to edit atomotic/sjapi.test directly.
+backend:
+  name: github
+  repo: atomotic/sjapi.test
+  branch: main
+
+media_folder: media
+public_folder: /media
+
+collections:
+  - name: news
+    label: News
+    label_singular: News item
+    folder: content/news
+    format: json
+    extension: json
+    create: true
+    identifier_field: title
+    summary: '{{title}} — {{date | date(''YYYY-MM-DD'')}}'
+    sortable_fields: [date, title]
+    slug:
+      template: '{{uuid_shorter}}'
+      editable: false
+    fields:
+      - name: id
+        label: ID
+        widget: uuid
+        use_b32_encoding: true
+        read_only: true
+      - name: slug
+        label: Slug
+        widget: string
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'Use lowercase letters, numbers and dashes only']
+      - name: title
+        label: Title
+        widget: string
+      - name: body
+        label: Body
+        widget: richtext
+        format: html
+      - name: categories
+        label: Categories
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: Announcements, value: announcements }
+          - { label: Events, value: events }
+          - { label: Press, value: press }
+          - { label: Updates, value: updates }
+      - name: date
+        label: Date
+        widget: datetime
+        default: '{{now}}'
+      - name: url
+        label: URL
+        widget: string
+        type: url
+        required: false
